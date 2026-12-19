@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EstateIQ | House Price Predictor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">Estate<span>IQ.</span></div>
+        <div class="nav-text">SMART PROPERTY VALUATION</div>
+    </nav>
+
+    <main class="main-container">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <p class="tagline">AI POWERED PROPERTY ESTIMATOR</p>
+
+            <h1>Discover Your Property's <span>True Value.</span></h1>
+
+            <p class="subtitle">
+                Get an estimated house price in Pune using our
+                Machine Learning prediction model.
+            </p>
+        </section>
+
+        <!-- Property Form -->
+        <section class="form-container">
+
+            <div class="form-heading">
+                <div>
+                    <h2>Property Details</h2>
+                    <p>Enter your property information below.</p>
+                </div>
+
+                <span class="step">01 / DETAILS</span>
+            </div>
+
+            <form action="/predict" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="input-group">
+                        <label>PROPERTY AREA</label>
+                        <input
+                            type="number"
+                            name="area"
+                            placeholder="e.g. 1600 sq. ft."
+                            min="1"
+                            max="10000"
+                            step="any"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label>BEDROOMS</label>
+                        <select name="bedrooms" required>
+                            <option value="">Select bedrooms</option>
+                            <option value="1">1 Bedroom</option>
+                            <option value="2">2 Bedrooms</option>
+                            <option value="3">3 Bedrooms</option>
+                            <option value="4">4 Bedrooms</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>BATHROOMS</label>
+                        <select name="bathrooms" required>
+                            <option value="">Select bathrooms</option>
+                            <option value="1">1 Bathroom</option>
+                            <option value="2">2 Bathrooms</option>
+                            <option value="3">3 Bathrooms</option>
+                            <option value="4">4 Bathrooms</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>PROPERTY LOCATION</label>
+                        <select name="location" required>
+                            <option value="">Choose location</option>
+                            <option value="Baner">Baner</option>
+                            <option value="Wakad">Wakad</option>
+                            <option value="Hinjewadi">Hinjewadi</option>
+                            <option value="Kothrud">Kothrud</option>
+                            <option value="Hadapsar">Hadapsar</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit">
+                    Calculate Property Value →
+                </button>
+
+            </form>
+
+            <!-- Error Message -->
+            {% if error %}
+            <div class="error">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Prediction Result -->
+            {% if prediction is not none %}
+            <div class="result">
+                <p class="result-label">
+                    YOUR ESTIMATED PROPERTY VALUE
+                </p>
+
+                <h2>₹ {{ prediction }} Lakhs</h2>
+
+                <p class="result-note">
+                    Generated using our trained Machine Learning model.
+                </p>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- Features -->
+        <section class="features">
+
+            <div>
+                <h3>AI Powered</h3>
+                <p>Linear Regression model</p>
+            </div>
+
+            <div>
+                <h3>5 Locations</h3>
+                <p>Popular Pune localities</p>
+            </div>
+
+            <div>
+                <h3>Instant Results</h3>
+                <p>Quick property estimates</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Prediction History -->
+    <section class="history-section">
+
+        <h2>Recent Predictions</h2>
+
+        {% if history %}
+
+        <form action="/clear-history" method="POST">
+            <button type="submit" class="clear-btn">
+                Clear History
+            </button>
+        </form>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Area</th>
+                        <th>Bedrooms</th>
+                        <th>Location</th>
+                        <th>Price (Lakhs)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.area }} sq.ft.</td>
+                        <td>{{ item.bedrooms }}</td>
+                        <td>{{ item.location }}</td>
+                        <td>₹ {{ item.price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No predictions yet. Try predicting a house price!</p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Price Comparison Graph -->
+    <section class="history-section">
+
+        <h2>Property Price Comparison</h2>
+
+        <p>Compare your recent house price predictions.</p>
+
+        <div style="height: 350px; margin-top: 20px;">
+            <canvas id="priceChart"></canvas>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>ESTATEIQ © 2026 | MACHINE LEARNING PROJECT</p>
+
+        <p>
+            Educational estimates only — not actual market valuations.
+        </p>
+    </footer>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chart Data -->
+    <script>
+        const historyData = {{ history | default([], true) | tojson }};
+
+        const labels = historyData.map(
+            (item, index) => "House " + (index + 1)
+        );
+
+        const prices = historyData.map(
+            item => item.price
+        );
+
+        const ctx = document.getElementById("priceChart");
+
+        new Chart(ctx, {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Predicted Price (Lakhs)",
+                    data: prices,
+                    backgroundColor: "#3478c7",
+                    borderRadius: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Price (Lakhs)"
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
