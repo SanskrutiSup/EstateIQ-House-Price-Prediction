@@ -1,9 +1,10 @@
 from flask import Flask, render_template, request, session
 import pickle
 import pandas as pd
+import os
 
 app = Flask(__name__)
-app.secret_key = "estateiq_secret_key"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 # Load our trained ML model
 with open("model.pkl", "rb") as file:
     model = pickle.load(file)
