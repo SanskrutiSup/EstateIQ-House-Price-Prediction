@@ -10,6 +10,17 @@ EstateIQ is a Machine Learning project that uses **Linear Regression** to estima
 
 Users can enter property details and instantly receive an estimated property value. The application also maintains recent prediction history and displays a price comparison graph.
 
+## 📸 Screenshots
+
+### Homepage
+![EstateIQ Homepage](screenshots/homepage.png)
+
+### Prediction Result
+![Prediction Result](screenshots/prediction.png)
+
+### Prediction History and Graph
+![Prediction History](screenshots/history.png)
+
 ## ✨ Features
 
 - House price prediction using Machine Learning.
